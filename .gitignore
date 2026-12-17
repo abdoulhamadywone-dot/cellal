@@ -1,0 +1,7 @@
+build/
+dist/
+*.log
+build_log.txt
+build_status.txt
+finaliser_log.txt
+setup_log.txt
