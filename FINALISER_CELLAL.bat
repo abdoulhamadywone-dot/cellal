@@ -1,6 +1,6 @@
 @echo off
-title CELLAL 1.0.1 - installateur et installation
-rem 1) cree dist\CELLAL-1.0.1-Windows-Setup.exe (Inno Setup)  2) installe CELLAL (VST3 32 + 64 bits)
+title CELLAL 1.0.2 - installateur et installation
+rem 1) cree dist\CELLAL-1.0.2-Windows-Setup.exe (Inno Setup)  2) installe CELLAL (VST3 32 + 64 bits)
 net session >nul 2>&1
 if %errorlevel% neq 0 (
     powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
@@ -8,7 +8,7 @@ if %errorlevel% neq 0 (
 )
 cd /d "%~dp0"
 set "LOG=%~dp0finaliser_log.txt"
-echo CELLAL 1.0.1 - finalisation du %date% %time% > "%LOG%"
+echo CELLAL 1.0.2 - finalisation du %date% %time% > "%LOG%"
 call :findiscc
 if not defined ISCC (
     if exist "%~dp0..\_outils\innosetup-6.7.4.exe" (
@@ -25,7 +25,7 @@ if not defined ISCC (
 )
 echo ISCC : %ISCC% >> "%LOG%"
 "%ISCC%" "%~dp0installer\cellal.iss" >> "%LOG%" 2>&1
-set "SETUP=%~dp0dist\CELLAL-1.0.1-Windows-Setup.exe"
+set "SETUP=%~dp0dist\CELLAL-1.0.2-Windows-Setup.exe"
 if not exist "%SETUP%" (
     echo ECHEC de la creation de l'installateur >> "%LOG%"
     echo ECHEC de la creation de l installateur - voir finaliser_log.txt
@@ -41,7 +41,7 @@ dir "%CommonProgramW6432%\VST3\CELLAL.vst3" >> "%LOG%" 2>&1
 echo FINALISATION TERMINEE >> "%LOG%"
 echo.
 echo ===============================================
-echo   CELLAL 1.0.1 est installe.
+echo   CELLAL 1.0.2 est installe.
 echo   Cubase 5 : insert ^> EQ ^> CELLAL
 echo ===============================================
 echo.

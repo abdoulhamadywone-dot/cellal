@@ -186,6 +186,8 @@ int main(int argc, char** argv) {
             check(editor->getWidth() >= 600 && editor->getHeight() >= 380, "editor has a usable size");
             juce::DocumentWindow window("CELLAL host test", juce::Colours::black, juce::DocumentWindow::closeButton);
             window.setUsingNativeTitleBar(true);
+            if (auto* w = std::getenv("CELLAL_EDITOR_WIDTH"))   // bigger window for pictures (installer visuals)
+                editor->setSize(std::atoi(w), std::atoi(w) * editor->getHeight() / juce::jmax(1, editor->getWidth()));
             window.setContentNonOwned(editor.get(), true);
             window.setVisible(true);
             // keep audio flowing so the screen shows something
@@ -207,7 +209,7 @@ int main(int argc, char** argv) {
             }
             check(editor->isShowing(), "editor is displayed");
             if (auto* snap = std::getenv("CELLAL_SNAPSHOT")) {
-                auto img = editor->createComponentSnapshot(editor->getLocalBounds(), true, 1.0f);
+                auto img = editor->createComponentSnapshot(editor->getLocalBounds(), true, std::getenv("CELLAL_SNAPSHOT_SCALE") != nullptr ? (float) std::atof(std::getenv("CELLAL_SNAPSHOT_SCALE")) : 1.0f);
                 juce::File f(juce::String::fromUTF8(snap));
                 f.deleteFile();
                 juce::FileOutputStream os(f);

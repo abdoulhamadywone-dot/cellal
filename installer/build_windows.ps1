@@ -75,7 +75,7 @@ try {
         $path = if ($iscc.Source) { $iscc.Source } else { $iscc.FullName }
         & $path "$Root\installer\cellal.iss"
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
-        Write-Host "`nInstaller: dist\CELLAL-1.0.1-Windows-Setup.exe" -ForegroundColor Green
+        Write-Host "`nInstaller: dist\CELLAL-1.0.2-Windows-Setup.exe" -ForegroundColor Green
     } else {
         Write-Host "`n[INFO] Inno Setup (ISCC.exe) not found or single architecture: installer not built." -ForegroundColor Yellow
     }

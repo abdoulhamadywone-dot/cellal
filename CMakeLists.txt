@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(Cellal
-    VERSION 1.0.1
+    VERSION 1.0.2
     DESCRIPTION "CELLAL — égaliseur intelligent. Made By Diagnostic Music (Khus)"
     LANGUAGES C CXX)
 
@@ -126,4 +126,13 @@ if(CELLAL_BUILD_TESTS)
         JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_DISPLAY_SPLASH_SCREEN=0 CELLAL_UPDATE_NO_AUTOCHECK=1 CELLAL_UPDATE_NO_LAUNCH=1)
     target_link_libraries(CellalProcessorTest PRIVATE CellalCore juce::juce_audio_utils juce::juce_dsp juce::juce_cryptography juce::juce_recommended_config_flags)
     add_test(NAME CellalProcessor COMMAND CellalProcessorTest)
+    # pictures of the interface (not a test: run by hand with CELLAL_SHOTS=<folder>)
+    juce_add_console_app(CellalShots PRODUCT_NAME "CELLAL Shots")
+    target_sources(CellalShots PRIVATE
+        tests/Screenshots.cpp src/plugin/PluginProcessor.cpp src/plugin/PluginEditor.cpp src/core/Lang.cpp src/core/Updater.cpp
+        src/ui/Style.cpp src/ui/EqDisplay.cpp src/ui/Panels.cpp)
+    target_compile_definitions(CellalShots PRIVATE
+        JucePlugin_VersionString="${PROJECT_VERSION}" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
+        JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_DISPLAY_SPLASH_SCREEN=0 CELLAL_UPDATE_NO_AUTOCHECK=1 CELLAL_UPDATE_NO_LAUNCH=1)
+    target_link_libraries(CellalShots PRIVATE CellalCore juce::juce_audio_utils juce::juce_dsp juce::juce_cryptography juce::juce_recommended_config_flags)
 endif()

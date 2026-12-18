@@ -5,7 +5,7 @@
 ; Build: iscc installer\cellal.iss  (after installer\build_windows.ps1 has built x64 and x86)
 
 #define MyAppName "CELLAL"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "Diagnostic Music (Khus)"
 #define PluginFile "CELLAL.vst3"
 #define Build64 "..\build\x64\Cellal_artefacts\Release"
@@ -35,6 +35,13 @@ InfoBeforeFile=readme-install.txt
 UninstallDisplayName=CELLAL {#MyAppVersion} — égaliseur intelligent (VST3 32 et 64 bits)
 VersionInfoVersion={#MyAppVersion}
 VersionInfoCompany=Diagnostic Music
+; the visual of the plugin: icon of the installer file, pictures shown while installing, icon in "Apps"
+SetupIconFile=..\assets\installer\cellal.ico
+UninstallDisplayIcon={app}\cellal.ico
+WizardImageFile=..\assets\installer\wizard_164.bmp,..\assets\installer\wizard_205.bmp,..\assets\installer\wizard_246.bmp,..\assets\installer\wizard_287.bmp,..\assets\installer\wizard_328.bmp,..\assets\installer\wizard_410.bmp
+WizardSmallImageFile=..\assets\installer\small_55.bmp,..\assets\installer\small_64.bmp,..\assets\installer\small_69.bmp,..\assets\installer\small_83.bmp,..\assets\installer\small_92.bmp,..\assets\installer\small_110.bmp,..\assets\installer\small_119.bmp,..\assets\installer\small_138.bmp
+WizardImageStretch=no
+DisableWelcomePage=no
 
 [Languages]
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
@@ -50,6 +57,7 @@ Name: "vst3"; Description: "Plugin VST3 32 et 64 bits (Cubase 5 et plus récents
 Name: "standalone"; Description: "Application autonome CELLAL"; Types: full
 
 [Files]
+Source: "..\assets\installer\cellal.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\plugins\x64\{#PluginFile}"; DestDir: "{commoncf64}\VST3"; Components: vst3; Check: Is64BitInstallMode; Flags: ignoreversion restartreplace
 Source: "..\dist\plugins\x86\{#PluginFile}"; DestDir: "{commoncf32}\VST3"; Components: vst3; Flags: ignoreversion restartreplace
 Source: "{#Build64}\Standalone\CELLAL.exe"; DestDir: "{app}"; Components: standalone; Check: Is64BitInstallMode; Flags: ignoreversion

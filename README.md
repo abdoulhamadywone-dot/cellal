@@ -6,5 +6,7 @@ Punch A, Précision E, Douceur P), Assistant Perfect (diagnostic et correction a
 Lissage des résonances, Démasquage par side-chain, gain auto, analyseur et zones à problème en direct.
 Interface en français, anglais, pulaar et arabe. Voir docs/GUIDE.md.
 
+**1.0.2** : correction d'une fermeture possible du logiciel hôte quand l'interface est en arabe (défaut de JUCE 8.0.4, corrigé) ; installateur avec l'icône et les images CELLAL.
+
 Construire sous Windows : `CONSTRUIRE_CELLAL.bat` (compile 64 et 32 bits, lance les tests, crée
 l'installateur et installe). JUCE 8.0.4 : third_party/JUCE ou celui de YO WELL à côté.
