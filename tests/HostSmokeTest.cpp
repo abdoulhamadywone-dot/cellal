@@ -232,8 +232,10 @@ int main(int argc, char** argv) {
             auto p = format.createInstanceFromDescription(desc, sr, block, error);
             if (p == nullptr) { all = false; break; }
             p->prepareToPlay(sr, block);
-            buffer.clear();
-            p->processBlock(buffer, midi);
+            juce::AudioBuffer<float> silence(juce::jmax(p->getTotalNumInputChannels(), p->getTotalNumOutputChannels(), 2), block);
+            juce::MidiBuffer noMidi;
+            silence.clear();
+            p->processBlock(silence, noMidi);
             std::unique_ptr<juce::AudioProcessorEditor> ed(withEditor && k % 3 != 2 ? p->createEditorIfNeeded() : nullptr);
             if (ed != nullptr) {
                 ed->addToDesktop(juce::ComponentPeer::windowHasTitleBar);
