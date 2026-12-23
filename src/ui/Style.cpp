@@ -9,7 +9,7 @@ juce::Font spaced(float size, float kerning, bool bold) { return font(size, bold
 
 const juce::Image& brushedTexture() {
     static const juce::Image img = [] {
-        juce::Image im(juce::Image::ARGB, 96, 12, true);
+        juce::Image im(juce::Image::ARGB, 96, 12, true, juce::SoftwareImageType());
         juce::Random rnd(1234);
         for (int y = 0; y < im.getHeight(); ++y)
             for (int x = 0; x < im.getWidth(); ++x) {

@@ -5,7 +5,7 @@
 ; Build: iscc installer\cellal.iss  (after installer\build_windows.ps1 has built x64 and x86)
 
 #define MyAppName "CELLAL"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "Diagnostic Music (Khus)"
 #define PluginFile "CELLAL.vst3"
 #define Build64 "..\build\x64\Cellal_artefacts\Release"
@@ -77,3 +77,49 @@ Name: "{group}\Désinstaller CELLAL"; Filename: "{uninstallexe}"
 
 [Run]
 Filename: "{app}\Guide CELLAL.txt"; Description: "Lire le guide (Cubase 5 : où trouver CELLAL)"; Flags: postinstall shellexec skipifsilent unchecked
+
+[Code]
+// Cubase (or Nuendo) still running, seen or not: a Cubase blocked in the background keeps the plug-in file
+// and prevents a new Cubase from opening until the computer restarts.
+function HostStillRunning(): String;
+var
+  Locator, Wmi, List, Item: Variant;
+begin
+  Result := '';
+  try
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Wmi := Locator.ConnectServer('.', 'root\CIMV2');
+    List := Wmi.ExecQuery('SELECT Name FROM Win32_Process WHERE Name LIKE ''Cubase%.exe'' OR Name LIKE ''Nuendo%.exe''');
+    if List.Count > 0 then begin
+      Item := List.ItemIndex(0);
+      Result := Item.Name;
+    end;
+  except
+    Result := '';
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Host: String;
+  Answer, Code: Integer;
+begin
+  Result := '';
+  if WizardSilent() then Exit;
+  Host := HostStillRunning();
+  while Host <> '' do begin
+    Answer := MsgBox(Host + ' est encore en marche.' + #13#10#13#10
+      + 'S''il est ouvert : enregistrez votre projet, fermez-le, puis cliquez sur Non pour vérifier de nouveau.' + #13#10#13#10
+      + 'S''il n''est plus visible à l''écran, il est resté bloqué en arrière-plan : cliquez sur Oui pour le terminer. '
+      + 'Il pourra ensuite se rouvrir sans redémarrer l''ordinateur.', mbConfirmation, MB_YESNOCANCEL or MB_DEFBUTTON2);
+    if Answer = IDCANCEL then begin
+      Result := 'Installation arrêtée : ' + Host + ' est encore en marche.';
+      Exit;
+    end;
+    if Answer = IDYES then begin
+      Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM "' + Host + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+      Sleep(1500);
+    end;
+    Host := HostStillRunning();
+  end;
+end;

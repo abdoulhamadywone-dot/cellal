@@ -1,6 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "../core/Presets.h"
+#include "../core/HostSafe.h"
 
 using namespace cellal;
 
@@ -350,4 +351,7 @@ void CellalProcessor::setStateInformation(const void* data, int sizeInBytes) {
 
 juce::AudioProcessorEditor* CellalProcessor::createEditor() { return new CellalEditor(*this); }
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new CellalProcessor(); }
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() {
+    dm::keepModuleLoaded();         // see HostSafe.h
+    return new CellalProcessor();
+}

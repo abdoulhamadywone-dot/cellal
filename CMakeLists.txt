@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(Cellal
-    VERSION 1.0.2
+    VERSION 1.0.3
     DESCRIPTION "CELLAL — égaliseur intelligent. Made By Diagnostic Music (Khus)"
     LANGUAGES C CXX)
 

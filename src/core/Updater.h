@@ -8,12 +8,16 @@
 // One instance is shared by every CELLAL window in the host (juce::SharedResourcePointer), so
 // a download keeps going when the plugin window is closed and several instances do not each
 // query GitHub.
-class Updater : private juce::Thread {
+class UpdaterCore : private juce::Thread {
 public:
     enum class State { Idle, Checking, UpToDate, Available, Downloading, Downloaded, Failed };
 
-    Updater();
-    ~Updater() override;
+    UpdaterCore();
+    ~UpdaterCore() override;
+
+    // The plug-in is leaving. True: nothing is running, the object can be deleted. False: a request is
+    // still waiting for the network; the object must be left alone, it ends by itself.
+    bool leave(int ms) { signalThreadShouldExit(); return waitForThreadToExit(ms); }
 
     // Asynchronous. `force` bypasses the cached result (used for "Vérifier maintenant").
     void check(bool force);
@@ -55,5 +59,30 @@ private:
     mutable juce::CriticalSection lock;
     Info info;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Updater)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(UpdaterCore)
 };
+
+// What the plug-in uses. Removing the plug-in must never wait for the Internet (Cubase would freeze), and
+// a thread must never be killed (Cubase could stay blocked, invisible, until the computer restarts): if a
+// request is still waiting, its object is left behind and ends by itself. The module stays loaded
+// (HostSafe.h), so its code is still there.
+class Updater {
+public:
+    using State = UpdaterCore::State;
+    using Info = UpdaterCore::Info;
+    Updater() : core(new UpdaterCore()) {}
+    ~Updater() { if (core->leave(150)) delete core; }
+    void check(bool force) { core->check(force); }
+    void downloadAndInstall() { core->downloadAndInstall(); }
+    void openReleasePage() const { core->openReleasePage(); }
+    bool claimNotification() { return core->claimNotification(); }
+    Info getInfo() const { return core->getInfo(); }
+    static juce::String currentVersion() { return UpdaterCore::currentVersion(); }
+    static bool isNewer(const juce::String& a, const juce::String& b) { return UpdaterCore::isNewer(a, b); }
+    static bool autoCheckEnabled() { return UpdaterCore::autoCheckEnabled(); }
+    static void setAutoCheckEnabled(bool b) { UpdaterCore::setAutoCheckEnabled(b); }
+private:
+    UpdaterCore* core;
+    JUCE_DECLARE_NON_COPYABLE(Updater)
+};
+

@@ -18,13 +18,13 @@ static const char* kApiUrl = "https://api.github.com/repos/" CELLAL_UPDATE_REPO 
 static const char* kReleasesPage = "https://github.com/" CELLAL_UPDATE_REPO "/releases/latest";
 static const juce::int64 kCacheMs = 60 * 60 * 1000; // 1 hour
 
-Updater::Updater() : juce::Thread("CELLAL updater") {}
+UpdaterCore::UpdaterCore() : juce::Thread("CELLAL updater") {}
 
-Updater::~Updater() { stopThread(15000); }
+UpdaterCore::~UpdaterCore() {}            // only deleted once its thread has ended (leave)
 
-juce::String Updater::currentVersion() { return CELLAL_VERSION; }
+juce::String UpdaterCore::currentVersion() { return CELLAL_VERSION; }
 
-bool Updater::isNewer(const juce::String& candidate, const juce::String& current) {
+bool UpdaterCore::isNewer(const juce::String& candidate, const juce::String& current) {
     auto parts = [](juce::String v) {
         v = v.trim().trimCharactersAtStart("vV");
         juce::StringArray t = juce::StringArray::fromTokens(v, ".", "");
@@ -39,7 +39,7 @@ bool Updater::isNewer(const juce::String& candidate, const juce::String& current
     return false;
 }
 
-std::unique_ptr<juce::PropertiesFile> Updater::openSettings() {
+std::unique_ptr<juce::PropertiesFile> UpdaterCore::openSettings() {
     juce::PropertiesFile::Options o;
     o.applicationName = "updates";
     o.filenameSuffix = ".xml";
@@ -49,7 +49,7 @@ std::unique_ptr<juce::PropertiesFile> Updater::openSettings() {
     return std::make_unique<juce::PropertiesFile>(o);
 }
 
-bool Updater::autoCheckEnabled() {
+bool UpdaterCore::autoCheckEnabled() {
 #if defined(CELLAL_UPDATE_NO_AUTOCHECK) // test builds: never go online by themselves
     return false;
 #else
@@ -57,23 +57,23 @@ bool Updater::autoCheckEnabled() {
 #endif
 }
 
-void Updater::setAutoCheckEnabled(bool b) {
+void UpdaterCore::setAutoCheckEnabled(bool b) {
     auto s = openSettings();
     s->setValue("autoCheckUpdates", b);
     s->saveIfNeeded();
 }
 
-Updater::Info Updater::getInfo() const {
+UpdaterCore::Info UpdaterCore::getInfo() const {
     const juce::ScopedLock sl(lock);
     return info;
 }
 
-void Updater::setState(State s) {
+void UpdaterCore::setState(State s) {
     const juce::ScopedLock sl(lock);
     info.state = s;
 }
 
-void Updater::check(bool force) {
+void UpdaterCore::check(bool force) {
     if (isThreadRunning()) return;
     const auto st = getInfo().state;
     if (st == State::Downloading) return;
@@ -87,7 +87,7 @@ void Updater::check(bool force) {
     startThread(juce::Thread::Priority::low);
 }
 
-void Updater::downloadAndInstall() {
+void UpdaterCore::downloadAndInstall() {
     auto i = getInfo();
     if (i.state == State::Downloading) return;
     if (i.state == State::Downloaded && i.downloadedFile.existsAsFile()) {
@@ -105,7 +105,7 @@ void Updater::downloadAndInstall() {
     startThread(juce::Thread::Priority::normal);
 }
 
-bool Updater::claimNotification() {
+bool UpdaterCore::claimNotification() {
     const juce::ScopedLock sl(lock);
     if (info.state != State::Available || info.latestVersion.isEmpty() || info.latestVersion == notifiedVersion)
         return false;
@@ -113,12 +113,12 @@ bool Updater::claimNotification() {
     return true;
 }
 
-void Updater::openReleasePage() const {
+void UpdaterCore::openReleasePage() const {
     auto i = getInfo();
     juce::URL(i.pageUrl.isNotEmpty() ? i.pageUrl : juce::String(kReleasesPage)).launchInDefaultBrowser();
 }
 
-void Updater::run() {
+void UpdaterCore::run() {
     if (job == Job::Download) doDownload();
     else doCheck(job == Job::CheckForced);
     job = Job::None;
@@ -136,7 +136,7 @@ static juce::String platformAssetSuffix() {
 #endif
 }
 
-void Updater::doCheck(bool force) {
+void UpdaterCore::doCheck(bool force) {
     auto settings = openSettings();
     const juce::int64 now = juce::Time::currentTimeMillis();
     juce::String json;
@@ -153,6 +153,7 @@ void Updater::doCheck(bool force) {
                         .withNumRedirectsToFollow(5);
         std::unique_ptr<juce::InputStream> in(juce::URL(kApiUrl).createInputStream(opts));
         if (in != nullptr) json = in->readEntireStreamAsString();
+        if (threadShouldExit()) return;
         if (in == nullptr || status != 200 || json.isEmpty()) {
             const juce::ScopedLock sl(lock);
             info.state = State::Failed;
@@ -200,7 +201,7 @@ void Updater::doCheck(bool force) {
     info.state = (version.isNotEmpty() && isNewer(version, currentVersion())) ? State::Available : State::UpToDate;
 }
 
-void Updater::doDownload() {
+void UpdaterCore::doDownload() {
     Info i = getInfo();
     auto dir = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("CELLAL-update");
     dir.createDirectory();
