@@ -5,7 +5,7 @@
 ; Build: iscc installer\cellal.iss  (after installer\build_windows.ps1 has built x64 and x86)
 
 #define MyAppName "CELLAL"
-#define MyAppVersion "1.0.3"
+#define MyAppVersion "1.0.4"
 #define MyAppPublisher "Diagnostic Music (Khus)"
 #define PluginFile "CELLAL.vst3"
 #define Build64 "..\build\x64\Cellal_artefacts\Release"

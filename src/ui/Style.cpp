@@ -463,7 +463,7 @@ juce::Rectangle<int> LookAndFeel::getTooltipBounds(const juce::String& tipText, 
     s.append(tipText, font(13.0f), colours::text);
     juce::TextLayout tl;
     tl.createLayoutWithBalancedLineLengths(s, 360.0f);
-    const int w = (int) tl.getWidth() + 18, h = (int) tl.getHeight() + 10;
+    const int w = (int) std::ceil(tl.getWidth()) + 24, h = (int) std::ceil(tl.getHeight()) + 12;
     return juce::Rectangle<int>(pos.x > parent.getCentreX() ? pos.x - (w + 12) : pos.x + 12,
                                 pos.y > parent.getCentreY() ? pos.y - (h + 6) : pos.y + 6, w, h).constrainedWithin(parent);
 }

@@ -1,7 +1,7 @@
 @echo off
-title CELLAL 1.0.3 - compilation, tests et installation
+title CELLAL 1.0.4 - compilation, tests et installation
 cd /d "%~dp0"
-echo CELLAL 1.0.3 - Made By Diagnostic Music (Khus)
+echo CELLAL 1.0.4 - Made By Diagnostic Music (Khus)
 echo Compilation 64 bits puis 32 bits, tests, installateur : 15 a 30 minutes...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "& { .\installer\build_windows.ps1 *>&1 | Tee-Object -FilePath build_log.txt; exit $LASTEXITCODE }"
 if errorlevel 1 (

@@ -1,4 +1,4 @@
-CELLAL 1.0.3 — égaliseur intelligent
+CELLAL 1.0.4 — égaliseur intelligent
 Made By Diagnostic Music (Khus)
 
 Ce programme installe :
